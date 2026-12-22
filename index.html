@@ -8,6 +8,11 @@
 <meta name="apple-mobile-web-app-title" content="Temple &amp; Training"/>
 <meta name="theme-color" content="#0a0a0f"/>
 <title>Temple &amp; Training</title>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" href="icon.svg"/>
+<link rel="apple-touch-icon" href="icon-180.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"/>
 <style>
 :root{--bg:#0a0a0f;--bg2:#111118;--bg3:#18181f;--card:#1c1c26;--card2:#22222e;--border:#2a2a3a;--border2:#35354a;--text:#f0ede8;--text2:#c8c4bc;--muted:#6b6880;--gold:#c9a84c;--gold2:#e8c96a;--gold-dim:rgba(201,168,76,0.12);--ok:#5acd7a;--ok-dim:rgba(90,205,122,0.12);--warn:#f0b429;--warn-dim:rgba(240,180,41,0.12);--danger:#e05c5c;--danger-dim:rgba(224,92,92,0.12);--info:#5b9cf6;--info-dim:rgba(91,156,246,0.12);--shield:#8b7cf8;--shield-dim:rgba(139,124,248,0.12);--r:14px;--r-sm:10px;}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
@@ -218,6 +223,12 @@ svg.ring{transform:rotate(-90deg);}
 .delta-neg{background:var(--danger-dim);color:var(--danger);}
 button,.ci-row,.chip,.sess-tab,.set-btn,.t-btn{touch-action:manipulation;}
 #checkin-rows .ci-row,.card .ci-row{cursor:pointer;}
+/* FONTS */
+html,body{font-family:Inter,-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;}
+.hero-title,.s-header h1,.rc-week,.cmd-name,.ls-title,.sheet-hdr{font-family:Cinzel,Georgia,'Times New Roman',serif;letter-spacing:.02em;}
+.hero-title{font-size:1.7rem;}
+.cmd-row{cursor:pointer;}
+.cmd-row:active .cmd-dot{transform:scale(.9);}
 /* ACT LIKE MEN */
 .motto{font-size:.6rem;text-transform:uppercase;letter-spacing:.14em;color:var(--gold);text-align:center;padding:18px 12px 6px;opacity:.85;}
 .cmd-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
@@ -788,9 +799,15 @@ function wireCheckin(){
 // ===== ACT LIKE MEN =====
 function renderCommands(){
   const d=gs()[dk()]||{};const p=gp();
-  const cmds=[['Be watchful','Prayed today',!!d.prayer],['Stand firm in the faith','Read Scripture',!!d.scripture],['Act like men','Did the hard thing: cold shower, fast, or step goal',!!(d.cold||d.fasting||(d.steps||0)>=p.stepTarget)],['Be strong','Trained today',!!d.trained]];
+  const cmds=[['Be watchful','Prayed today',!!d.prayer],['Stand firm in the faith','Read Scripture',!!d.scripture],['Act like men','Did the hard thing today',!!(d.hard||d.cold||d.fasting||(d.steps||0)>=p.stepTarget)],['Be strong','Trained today',!!d.trained]];
   const n=cmds.filter(c=>c[2]).length;
-  document.getElementById('cmd-list').innerHTML=cmds.map(c=>'<div class="cmd-row"><div class="cmd-dot'+(c[2]?' done':'')+'">'+(c[2]?'✓':'')+'</div><div><div class="cmd-name">'+c[0]+'</div><div class="cmd-sub">'+c[1]+'</div></div></div>').join('')+'<div style="font-size:.72rem;font-weight:700;color:'+(n===4?'var(--ok)':'var(--muted)')+';margin-top:10px;text-align:center;">'+(n===4?'All four kept. You acted like a man today.':n+' of 4 kept. Save your check-in to update.')+'</div>';
+  document.getElementById('cmd-list').innerHTML=cmds.map((c,i)=>'<div class="cmd-row" onclick="tapCmd('+i+')"><div class="cmd-dot'+(c[2]?' done':'')+'">'+(c[2]?'✓':'')+'</div><div><div class="cmd-name">'+c[0]+'</div><div class="cmd-sub">'+c[1]+'</div></div></div>').join('')+'<div style="font-size:.72rem;font-weight:700;color:'+(n===4?'var(--ok)':'var(--muted)')+';margin-top:10px;text-align:center;">'+(n===4?'All four kept. You acted like a man today.':n+' of 4 kept. Tap a command to check it off.')+'</div>';
+}
+function tapCmd(i){
+  const map=['prayer','scripture',null,'trained'];
+  if(map[i]){tapTog(document.getElementById('tog-'+map[i]));return;}
+  const s=gs();if(!s[dk()])s[dk()]={};const d=s[dk()];d.hard=!d.hard;ss(s);renderCommands();
+  if(!d.hard&&(d.cold||d.fasting||(d.steps||0)>=gp().stepTarget))toast('Still checked: your cold shower, fast or steps count.');
 }
 function addMotto(){document.querySelectorAll('.screen').forEach(sc=>{const m=document.createElement('div');m.className='motto';m.textContent='Be watchful · Stand firm · Act like men · Be strong — 1 Cor 16:13';sc.appendChild(m);});}
 
@@ -822,6 +839,7 @@ renderCommands();
 addMotto();
 renderPhotos();
 wireCheckin();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script>
 </body>
 </html>
