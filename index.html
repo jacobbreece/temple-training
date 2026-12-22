@@ -216,6 +216,8 @@ svg.ring{transform:rotate(-90deg);}
 .test-delta{font-size:.75rem;font-weight:700;padding:4px 8px;border-radius:6px;}
 .delta-pos{background:var(--ok-dim);color:var(--ok);}
 .delta-neg{background:var(--danger-dim);color:var(--danger);}
+button,.ci-row,.chip,.sess-tab,.set-btn,.t-btn{touch-action:manipulation;}
+#checkin-rows .ci-row,.card .ci-row{cursor:pointer;}
 /* ACT LIKE MEN */
 .motto{font-size:.6rem;text-transform:uppercase;letter-spacing:.14em;color:var(--gold);text-align:center;padding:18px 12px 6px;opacity:.85;}
 .cmd-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
@@ -288,11 +290,11 @@ svg.ring{transform:rotate(-90deg);}
     <div class="ci-row"><div class="ci-left"><span class="ci-icon">🚶</span><div><div class="ci-name">Steps</div><div class="ci-tgt" id="ci-step-tgt">Target 8,000</div></div></div><input class="ci-input" type="number" id="ci-steps" placeholder="0" inputmode="numeric"/></div>
     <div class="ci-row"><div class="ci-left"><span class="ci-icon">🍗</span><div><div class="ci-name">Protein</div><div class="ci-tgt" id="ci-prot-tgt">Target 175g</div></div></div><input class="ci-input" type="number" id="ci-protein" placeholder="0" inputmode="numeric"/></div>
     <div class="ci-row"><div class="ci-left"><span class="ci-icon">😴</span><div><div class="ci-name">Sleep</div><div class="ci-tgt">Target 7+ hrs</div></div></div><input class="ci-input" type="number" id="ci-sleep" placeholder="0" inputmode="decimal"/></div>
-    <div class="ci-row"><div class="ci-left"><span class="ci-icon">📖</span><div><div class="ci-name">Scripture read</div></div></div><button class="toggle" id="tog-scripture" onclick="this.classList.toggle('on')"></button></div>
-    <div class="ci-row"><div class="ci-left"><span class="ci-icon">🙏</span><div><div class="ci-name">Prayed today</div></div></div><button class="toggle" id="tog-prayer" onclick="this.classList.toggle('on')"></button></div>
-    <div class="ci-row"><div class="ci-left"><span class="ci-icon">💪</span><div><div class="ci-name">Trained today</div></div></div><button class="toggle" id="tog-trained" onclick="this.classList.toggle('on')"></button></div>
-    <div class="ci-row"><div class="ci-left"><span class="ci-icon">🧊</span><div><div class="ci-name">Cold shower</div></div></div><button class="toggle" id="tog-cold" onclick="this.classList.toggle('on')"></button></div>
-    <div class="ci-row" style="border-bottom:none;"><div class="ci-left"><span class="ci-icon">🌙</span><div><div class="ci-name">Fasting today</div></div></div><button class="toggle" id="tog-fasting" onclick="this.classList.toggle('on')"></button></div>
+    <div class="ci-row"><div class="ci-left"><span class="ci-icon">📖</span><div><div class="ci-name">Scripture read</div></div></div><button class="toggle" id="tog-scripture" onclick="tapTog(this)"></button></div>
+    <div class="ci-row"><div class="ci-left"><span class="ci-icon">🙏</span><div><div class="ci-name">Prayed today</div></div></div><button class="toggle" id="tog-prayer" onclick="tapTog(this)"></button></div>
+    <div class="ci-row"><div class="ci-left"><span class="ci-icon">💪</span><div><div class="ci-name">Trained today</div></div></div><button class="toggle" id="tog-trained" onclick="tapTog(this)"></button></div>
+    <div class="ci-row"><div class="ci-left"><span class="ci-icon">🧊</span><div><div class="ci-name">Cold shower</div></div></div><button class="toggle" id="tog-cold" onclick="tapTog(this)"></button></div>
+    <div class="ci-row" style="border-bottom:none;"><div class="ci-left"><span class="ci-icon">🌙</span><div><div class="ci-name">Fasting today</div></div></div><button class="toggle" id="tog-fasting" onclick="tapTog(this)"></button></div>
     <button class="save-btn" id="save-btn" onclick="saveToday()">Save Today ✓</button>
   </div>
   <div class="card"><div class="card-title"><span>📊</span> Today vs Target</div><div class="rings-row" id="rings-row"></div></div>
@@ -771,6 +773,18 @@ function renderPhotos(){
   }).catch(()=>{const c=document.getElementById('compare');if(c)c.innerHTML='<div style="grid-column:1/3;font-size:.72rem;color:var(--muted);">Photos cannot be saved here. Open the app from its web link to use them.</div>';});
 }
 
+// ===== CHECK-IN: save on every tap =====
+function autoSave(){
+  const s=gs();if(!s[dk()])s[dk()]={};const g=id=>document.getElementById(id);
+  Object.assign(s[dk()],{steps:+g('ci-steps').value||0,protein:+g('ci-protein').value||0,sleep:+g('ci-sleep').value||0,scripture:g('tog-scripture').classList.contains('on'),prayer:g('tog-prayer').classList.contains('on'),trained:g('tog-trained').classList.contains('on'),cold:g('tog-cold').classList.contains('on'),fasting:g('tog-fasting').classList.contains('on')});
+  ss(s);renderRings();renderCommands();renderStreaks();renderCalGrid();
+}
+function tapTog(b){b.classList.toggle('on');autoSave();}
+function wireCheckin(){
+  ['ci-steps','ci-protein','ci-sleep'].forEach(id=>{const el=document.getElementById(id);if(el&&el.addEventListener)el.addEventListener('change',autoSave);});
+  ['scripture','prayer','trained','cold','fasting'].forEach(k=>{const b=document.getElementById('tog-'+k);const row=b&&b.parentNode;if(row&&row.addEventListener)row.addEventListener('click',e=>{if(e.target!==b)tapTog(b);});});
+}
+
 // ===== ACT LIKE MEN =====
 function renderCommands(){
   const d=gs()[dk()]||{};const p=gp();
@@ -807,6 +821,7 @@ loadSettings();
 renderCommands();
 addMotto();
 renderPhotos();
+wireCheckin();
 </script>
 </body>
 </html>
